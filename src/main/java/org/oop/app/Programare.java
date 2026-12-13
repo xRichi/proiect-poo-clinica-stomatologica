@@ -16,7 +16,6 @@ public class Programare {
     @NonNull private LocalDate data;
     @NonNull private String ora;
     private List<Tratament> tratamente = new ArrayList<>();
-    private Decontare decontare;
 
     public boolean adaugaTratament(Tratament tratament) {
         if (!tratament.getSpecializare().equals(medic.getSpecializare())) {
@@ -43,27 +42,13 @@ public class Programare {
         return getTarifConsultatie() + getValoareTratamente();
     }
 
-    public Double getSumaAcoperita() {
-        if (decontare == null)
-            return 0.0;
-        return decontare.getSumaAcoperita(getValoareTotala());
-    }
-
-    public Double getSumaDePlata() {
-        if (decontare == null)
-            return getValoareTotala();
-        return decontare.getSumaDePlataPacient(getValoareTotala());
-    }
-
     public String getDetalii() {
         String text = "Programarea #" + idProgramare + " din " + data + " ora " + ora + " - "
                 + pacient.getNume() + " la " + medic.getNume() + " (" + medic.getSpecializare().getDenumire() + ")\n";
         text += String.format("   Consultatie = %.2f lei%n", getTarifConsultatie());
         for (Tratament tratament : tratamente)
             text += String.format("   %s = %.2f lei%n", tratament.getDenumire(), tratament.getPret());
-        String tip = (decontare == null) ? "-" : decontare.getTipDecontare();
-        text += String.format("   Total: %.2f lei | %s acopera: %.2f lei | PACIENTUL PLATESTE: %.2f lei",
-                getValoareTotala(), tip, getSumaAcoperita(), getSumaDePlata());
+        text += String.format("   TOTAL: %.2f lei", getValoareTotala());
         return text;
     }
 }

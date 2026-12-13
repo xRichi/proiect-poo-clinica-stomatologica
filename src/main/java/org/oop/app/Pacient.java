@@ -11,4 +11,8 @@ public class Pacient {
     @NonNull private String telefon;
     @NonNull private Integer varsta;
     private String email;
+
+    public String getDateFacturare() {
+        return "Pacient: " + nume + ", tel. " + telefon;
+    }
 }

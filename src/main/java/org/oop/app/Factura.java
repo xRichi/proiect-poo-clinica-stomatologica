@@ -16,21 +16,13 @@ public class Factura {
         return programare.getValoareTotala();
     }
 
-    public Double getSumaDecontata() {
-        return programare.getSumaAcoperita();
-    }
-
-    public Double getSumaPacient() {
-        return programare.getSumaDePlata();
-    }
-
     public void achita() {
         achitata = true;
     }
 
     public String getDetalii() {
-        return String.format("Factura %s %d - pacient: %s | total: %.2f lei | decontat: %.2f lei | de plata pacient: %.2f lei | %s | scutit TVA",
-                serie, numar, programare.getPacient().getNume(),
-                getTotal(), getSumaDecontata(), getSumaPacient(), achitata ? "achitata" : "neachitata");
+        return String.format("Factura %s %d - %s | total: %.2f lei | %s | scutit TVA",
+                serie, numar, programare.getPacient().getDateFacturare(),
+                getTotal(), achitata ? "achitata" : "neachitata");
     }
 }

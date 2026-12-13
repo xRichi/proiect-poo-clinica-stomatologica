@@ -2,13 +2,13 @@
 
 Proiect Java (Maven + Lombok) pentru disciplina Programare Orientată Obiect, FEAA UAIC, anul 3, sem. 1.
 
-Sistemul modelează activitatea unei clinici stomatologice: pacienți, medici pe specializări, tratamente, programări, facturi și modul de decontare a costurilor.
+Sistemul modelează activitatea unei clinici stomatologice: pacienți (adulți și minori), medici pe specializări, tratamente, programări și facturi.
 
 ## Clase
-- `Specializare`, `Medic`, `Pacient`, `Tratament`
-- `Programare` – pacient, medic, tratamente efectuate, decontare; calculează valoarea totală și suma de plată
-- `Decontare` (abstractă) → `PlataIntegrala`, `DecontareCAS` (plafon decontat), `AsigurarePrivata` (procent acoperit)
-- `Factura` – total, sumă decontată, sumă de plată pacient
+- `Specializare`, `Medic`, `Tratament`
+- `Pacient` → `PacientAdult` (CNP), `PacientMinor` (reprezentant legal); fiecare își suprascrie `getDateFacturare()`, folosit polimorfic pe factură
+- `Programare` – pacient, medic, tratamente efectuate; calculează valoarea totală
+- `Factura` – total, achitată/neachitată, datele de facturare ale pacientului
 - `Main` – scenariu de test cu 3 programări, facturi și raport
 
 ## Rulare
