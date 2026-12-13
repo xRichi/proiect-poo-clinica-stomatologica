@@ -75,7 +75,7 @@ Ghidul merge atât pe **Windows**, cât și pe **macOS**. Durează cam 10–15 m
 | Eroare | Rezolvare |
 |---|---|
 | `JDK isn't specified for module` | Refă **Pasul 3** (Project Structure → SDK 21). Apoi în **Modules → Dependencies** pune Module SDK pe *Project SDK*. |
-| `cannot find symbol` la `getNume()`, `setDecontare()` etc. | Lombok nu e activ: refă **Pasul 4**, apoi **Build → Rebuild Project**. Verifică și **Settings → Build, Execution, Deployment → Compiler → Annotation Processors → Enable annotation processing** (bifat). |
+| `cannot find symbol` la `getNume()`, `setEmail()` etc. | Lombok nu e activ: refă **Pasul 4**, apoi **Build → Rebuild Project**. Verifică și **Settings → Build, Execution, Deployment → Compiler → Annotation Processors → Enable annotation processing** (bifat). |
 | `package lombok does not exist` | Maven nu a descărcat dependențele: fereastra **Maven → Reload**. Ai nevoie de internet. |
 | Nu apare triunghiul verde ▶ | Proiectul nu e recunoscut ca Maven: click dreapta pe `pom.xml` → **Add as Maven Project**. |
 | `release version 21 not supported` | JDK-ul ales e mai vechi de 21: refă **Pasul 3** cu JDK 21. |
