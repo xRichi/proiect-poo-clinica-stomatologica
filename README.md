@@ -9,14 +9,19 @@ Sistemul modelează activitatea unei clinici stomatologice: pacienți (adulți �
 - `Pacient` → `PacientAdult` (CNP), `PacientMinor` (reprezentant legal); fiecare își suprascrie `getDateFacturare()`, folosit polimorfic pe factură
 - `Programare` – pacient, medic, tratamente efectuate; calculează valoarea totală
 - `Factura` – total, achitată/neachitată, datele de facturare ale pacientului
-- `IRepositoryPacienti` / `RepositoryPacienti`, `IRepositoryProgramari` / `RepositoryProgramari` – salvarea și citirea din baza de date (JPA)
+- Repository-uri (JPA): `IRepositoryPacienti` / `RepositoryPacienti`, `IRepositoryProgramari` / `RepositoryProgramari`, `IRepositoryMedici` / `RepositoryMedici`, `IRepositoryTratamente` / `RepositoryTratamente`
+- Teste pe pașii din laboratorul 7:
+  - `TestGenerareSchemaSQL` – creează tabelele în baza de date
+  - `TestPersistentaClinica` – salvează și citește direct cu `EntityManager`
+  - `TestRepositoryClinica` – operații CRUD (create, read, update, delete) prin repository-uri
+  - `TestValidareClinica` – încearcă să salveze date greșite și afișează regulile încălcate
 
 ## Persistență (JPA)
 - Toate clasele sunt entități (`@Entity`, `@Id`); relații `@ManyToOne` (Medic → Specializare, Tratament → Specializare, Programare → Pacient/Medic), `@ManyToMany` (Programare ↔ Tratament), `@OneToOne` (Factura → Programare)
 - `Pacient` → `PacientAdult` / `PacientMinor` se salvează într-o singură tabelă `pacient` (coloana `dtype` arată tipul)
 - Reguli de validare (Jakarta Validation): id-uri pozitive, telefon `07xxxxxxxx`, CNP de 13 cifre, email valid, ora `HH:mm`, plus `@AssertTrue` pe vârstă (adult ≥ 18, minor < 18)
 - Configurarea conexiunii: `src/main/resources/META-INF/persistence.xml` (unitatea `ClinicaJPA`)
-- `Main` – scenariu de test cu 3 programări, facturi și raport
+- `Main` – scenariul clinicii (programări, facturi, raport), fără bază de date
 
 ## Rulare
 Java 21, Maven. Din IntelliJ: rulează `org.oop.app.Main`.
