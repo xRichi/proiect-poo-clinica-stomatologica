@@ -24,7 +24,7 @@ Sistemul modelează activitatea unei clinici stomatologice: pacienți (adulți �
 - `Main` – scenariul clinicii (programări, facturi, raport), fără bază de date
 
 ## Rulare
-Java 21, Maven. Din IntelliJ: rulează `org.oop.app.Main`.
+Java 21, Maven, PostgreSQL. Din IntelliJ: rulează `Main` pentru scenariul clinicii, apoi pe rând `TestGenerareSchemaSQL`, `TestPersistentaClinica`, `TestRepositoryClinica` și `TestValidareClinica` pentru partea de bază de date.
 
 ---
 
@@ -92,6 +92,7 @@ Dacă ai deja PostgreSQL cu altă parolă, schimbă valoarea `jakarta.persistenc
 1. În stânga, în fereastra **Project**, deschide:
    `src → main → java → org.oop.app → Main`
 2. Apasă triunghiul verde ▶ de lângă `public class Main` și alege **Run 'Main.main()'**.
+   La fel rulezi și testele `TestGenerareSchemaSQL`, `TestPersistentaClinica`, `TestRepositoryClinica`, `TestValidareClinica` (au nevoie de PostgreSQL pornit, Pasul 5).
 3. Jos se deschide consola cu programările, facturile și raportul. Dacă la final scrie **Process finished with exit code 0**, totul a mers.
 
 ## Probleme frecvente
