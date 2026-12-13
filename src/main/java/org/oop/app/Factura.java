@@ -1,14 +1,22 @@
 package org.oop.app;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
+@Entity
 @Data @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @NoArgsConstructor @RequiredArgsConstructor
 public class Factura {
-    @EqualsAndHashCode.Include
+    @NotBlank(message = "Seria facturii trebuie sa fie specificata!")
     @NonNull private String serie;
-    @EqualsAndHashCode.Include
+
+    @Id @EqualsAndHashCode.Include
+    @Positive(message = "Numarul facturii trebuie sa fie o valoare pozitiva!")
     @NonNull private Integer numar;
+
+    @NotNull(message = "Programarea facturata trebuie sa fie specificata!")
+    @OneToOne
     @NonNull private Programare programare;
     private boolean achitata = false;
 

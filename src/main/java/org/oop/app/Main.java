@@ -1,5 +1,8 @@
 package org.oop.app;
 
+import jakarta.persistence.*;
+import jakarta.validation.ConstraintViolationException;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +21,7 @@ public class Main {
         Tratament obturatie = new Tratament(2, "Obturatie compozit", 350.0, generala);
         Tratament tratamentCanal = new Tratament(3, "Tratament de canal", 600.0, endodontie);
         Tratament coroana = new Tratament(4, "Coroana ceramica", 1500.0, protetica);
+        Tratament punte = new Tratament(5, "Punte dentara 3 elemente", 2000.0, protetica);
 
         PacientAdult ana = new PacientAdult(1, "Ana Popescu", "0740111222", 28, "2980514226713");
         ana.setEmail("ana.popescu@email.ro");
@@ -36,6 +40,7 @@ public class Main {
 
         Programare p3 = new Programare(3, elena, stan, LocalDate.of(2026, 11, 19), "09:00");
         p3.adaugaTratament(coroana);
+        p3.adaugaTratament(punte);
         p3.adaugaTratament(coroana);
 
         List<Programare> programari = new ArrayList<>();
@@ -70,9 +75,67 @@ public class Main {
         System.out.printf("Incasat: %.2f lei%n", incasat);
         System.out.printf("Neincasat: %.2f lei%n", restante);
 
-        System.out.println("\n=== toString() generat de Lombok ===");
-        System.out.println(marin);
-        System.out.println(ana);
-        System.out.println(luca);
+        System.out.println("\n=== SALVARE IN BAZA DE DATE ===");
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("ClinicaJPA");
+        EntityManager em = emf.createEntityManager();
+        IRepositoryPacienti repoPacienti = new RepositoryPacienti(em);
+        IRepositoryProgramari repoProgramari = new RepositoryProgramari(em);
+
+        salveaza(em, generala);
+        salveaza(em, endodontie);
+        salveaza(em, protetica);
+        salveaza(em, popa);
+        salveaza(em, marin);
+        salveaza(em, stan);
+        salveaza(em, detartraj);
+        salveaza(em, obturatie);
+        salveaza(em, tratamentCanal);
+        salveaza(em, coroana);
+        salveaza(em, punte);
+        repoPacienti.add(ana);
+        repoPacienti.add(luca);
+        repoPacienti.add(elena);
+        for (Programare p : programari)
+            repoProgramari.add(p);
+        for (Factura f : facturi)
+            salveaza(em, f);
+        System.out.println("Salvate: " + repoPacienti.getNumarPacienti() + " pacienti, "
+                + repoProgramari.getNumarProgramari() + " programari, " + facturi.size() + " facturi");
+
+        System.out.println("\n=== CITIRE DIN BAZA DE DATE ===");
+        em.clear();
+        System.out.println("Pacienti (cititi polimorfic, din tabela Pacient):");
+        for (Pacient p : repoPacienti.getAll())
+            System.out.println("   " + p.getClass().getSimpleName() + " -> " + p.getDateFacturare());
+        System.out.println("Pacienti minori:");
+        for (PacientMinor p : repoPacienti.getPacientiMinori())
+            System.out.println("   " + p.getNume() + ", " + p.getVarsta() + " ani, tutore " + p.getNumeTutore());
+        System.out.println("Programari:");
+        for (Programare p : repoProgramari.getAll())
+            System.out.println(p.getDetalii());
+        System.out.println("Programarile Dr. Radu Stan: " + repoProgramari.getProgramariMedic(stan).size());
+
+        System.out.println("\n=== VALIDARE ===");
+        try {
+            repoPacienti.add(new PacientMinor(-4, "", "123", 25, "", "0700"));
+        } catch (ConstraintViolationException ex) {
+            System.out.println("Pacientul nu a fost salvat. Reguli incalcate:");
+            ex.getConstraintViolations().forEach(v -> System.out.println("   - " + v.getMessage()));
+        }
+
+        em.close();
+        emf.close();
+    }
+
+    private static void salveaza(EntityManager em, Object entitate) {
+        try {
+            em.getTransaction().begin();
+            em.persist(entitate);
+            em.getTransaction().commit();
+        } catch (RuntimeException ex) {
+            if (em.getTransaction().isActive())
+                em.getTransaction().rollback();
+            throw ex;
+        }
     }
 }

@@ -1,6 +1,6 @@
 # Proiect POO – Clinică stomatologică
 
-Proiect Java (Maven + Lombok) pentru disciplina Programare Orientată Obiect, FEAA UAIC, anul 3, sem. 1.
+Proiect Java (Maven + Lombok + JPA/EclipseLink + PostgreSQL) pentru disciplina Programare Orientată Obiect, FEAA UAIC, anul 3, sem. 1.
 
 Sistemul modelează activitatea unei clinici stomatologice: pacienți (adulți și minori), medici pe specializări, tratamente, programări și facturi.
 
@@ -9,6 +9,13 @@ Sistemul modelează activitatea unei clinici stomatologice: pacienți (adulți �
 - `Pacient` → `PacientAdult` (CNP), `PacientMinor` (reprezentant legal); fiecare își suprascrie `getDateFacturare()`, folosit polimorfic pe factură
 - `Programare` – pacient, medic, tratamente efectuate; calculează valoarea totală
 - `Factura` – total, achitată/neachitată, datele de facturare ale pacientului
+- `IRepositoryPacienti` / `RepositoryPacienti`, `IRepositoryProgramari` / `RepositoryProgramari` – salvarea și citirea din baza de date (JPA)
+
+## Persistență (JPA)
+- Toate clasele sunt entități (`@Entity`, `@Id`); relații `@ManyToOne` (Medic → Specializare, Tratament → Specializare, Programare → Pacient/Medic), `@ManyToMany` (Programare ↔ Tratament), `@OneToOne` (Factura → Programare)
+- `Pacient` → `PacientAdult` / `PacientMinor` se salvează într-o singură tabelă `pacient` (coloana `dtype` arată tipul)
+- Reguli de validare (Jakarta Validation): id-uri pozitive, telefon `07xxxxxxxx`, CNP de 13 cifre, email valid, ora `HH:mm`, plus `@AssertTrue` pe vârstă (adult ≥ 18, minor < 18)
+- Configurarea conexiunii: `src/main/resources/META-INF/persistence.xml` (unitatea `ClinicaJPA`)
 - `Main` – scenariu de test cu 3 programări, facturi și raport
 
 ## Rulare
@@ -63,7 +70,19 @@ Ghidul merge atât pe **Windows**, cât și pe **macOS**. Durează cam 10–15 m
 2. Așteaptă să termine bara de progres de jos.
 3. Dacă apare mesajul **„Lombok requires enabled annotation processing”**, apasă **Enable annotation processing**.
 
-## Pasul 5 – Rulează proiectul
+## Pasul 5 – Pornește PostgreSQL
+
+Proiectul salvează datele într-o bază PostgreSQL locală: `localhost:5432`, baza `postgres`, utilizator `postgres`, parola `postgrespass`.
+
+- **Mac:** instalează [Postgres.app](https://postgresapp.com), apasă **Initialize**, apoi dublu-click pe baza `postgres` și rulează:
+  ```sql
+  ALTER ROLE postgres WITH PASSWORD 'postgrespass';
+  ```
+- **Windows:** instalează PostgreSQL de pe https://www.postgresql.org/download/windows/ și, la instalare, pune parola `postgrespass` pentru utilizatorul `postgres` (port 5432).
+
+Dacă ai deja PostgreSQL cu altă parolă, schimbă valoarea `jakarta.persistence.jdbc.password` din `persistence.xml`. Tabelele se creează automat la fiecare rulare.
+
+## Pasul 6 – Rulează proiectul
 
 1. În stânga, în fereastra **Project**, deschide:
    `src → main → java → org.oop.app → Main`
@@ -78,4 +97,6 @@ Ghidul merge atât pe **Windows**, cât și pe **macOS**. Durează cam 10–15 m
 | `cannot find symbol` la `getNume()`, `setEmail()` etc. | Lombok nu e activ: refă **Pasul 4**, apoi **Build → Rebuild Project**. Verifică și **Settings → Build, Execution, Deployment → Compiler → Annotation Processors → Enable annotation processing** (bifat). |
 | `package lombok does not exist` | Maven nu a descărcat dependențele: fereastra **Maven → Reload**. Ai nevoie de internet. |
 | Nu apare triunghiul verde ▶ | Proiectul nu e recunoscut ca Maven: click dreapta pe `pom.xml` → **Add as Maven Project**. |
+| `Connection to localhost:5432 refused` | PostgreSQL nu e pornit: refă **Pasul 5** (pe Mac, verifică elefantul din bara de sus). |
+| `password authentication failed for user "postgres"` | Parola din `persistence.xml` nu e cea a bazei tale: corecteaz-o sau rulează comanda `ALTER ROLE` de la Pasul 5. |
 | `release version 21 not supported` | JDK-ul ales e mai vechi de 21: refă **Pasul 3** cu JDK 21. |
